@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중국어 단어 암기장</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Inter+Tight:wght@700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container glass-panel">
+        <header>
+            <h1><i class="fa-solid fa-book-open-reader"></i> 중국어 단어 암기장</h1>
+            <button id="alarm-btn" class="icon-btn" title="학습 알람 설정">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+        </header>
+
+        <main>
+            <!-- DASHBOARD VIEW -->
+            <section id="dashboard-view" class="view active">
+                <div class="welcome-banner">
+                    <h2>오늘도 즐거운 중국어 공부! 🇨🇳</h2>
+                    <p>어떤 모드로 학습하시겠어요?</p>
+                </div>
+                
+                <div class="list-mode-container">
+                    <button class="list-mode-card" data-nav="memorize-flow">
+                        <div class="card-icon"><i class="fa-solid fa-book"></i></div>
+                        <div class="card-content">
+                            <h3>단어 암기</h3>
+                            <p>단어와 예문을 차분하게 읽으며 암기하기</p>
+                        </div>
+                    </button>
+
+                    <button class="list-mode-card" data-nav="flashcard-flow">
+                        <div class="card-icon"><i class="fa-solid fa-clone"></i></div>
+                        <div class="card-content">
+                            <h3>플래시카드 학습</h3>
+                            <p>카드를 뒤집으며 단어 복습하기</p>
+                        </div>
+                    </button>
+                    
+                    <button class="list-mode-card" data-nav="quiz-flow">
+                        <div class="card-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+                        <div class="card-content">
+                            <h3>중국어 퀴즈</h3>
+                            <p>객관식 문제로 실력 테스트하기</p>
+                        </div>
+                    </button>
+
+                    <button class="list-mode-card highlight" data-nav="incorrect-flow">
+                        <div class="card-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                        <div class="card-content">
+                            <h3>오답 노트 복습</h3>
+                            <p>틀린 단어만 다시 학습하기</p>
+                        </div>
+                        <span id="incorrect-count-badge" class="badge">0</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- HSK SELECT VIEW -->
+            <section id="hsk-select-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-home"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button>
+                </div>
+                <div class="welcome-banner">
+                    <h2>학습 난이도 선택</h2>
+                    <p>학습할 HSK 급수를 골라주세요.</p>
+                </div>
+                <div class="hsk-grid" id="hsk-buttons-container">
+                    <button class="primary-btn hsk-btn" data-level="1">HSK 1급</button>
+                    <button class="primary-btn hsk-btn" data-level="2">HSK 2급</button>
+                    <button class="primary-btn hsk-btn" data-level="3">HSK 3급</button>
+                    <button class="primary-btn hsk-btn" data-level="4">HSK 4급</button>
+                    <button class="primary-btn hsk-btn" data-level="5">HSK 5급</button>
+                    <button class="primary-btn hsk-btn" data-level="6">HSK 6급</button>
+                    <button class="secondary-btn hsk-btn" data-level="all" style="grid-column: 1 / -1;">전체 단어</button>
+                </div>
+            </section>
+
+            <!-- MEMORIZE VIEW -->
+            <section id="memorize-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-home"><i class="fa-solid fa-arrow-left"></i> 메뉴로</button>
+                    <div class="progress-indicator">
+                        <span id="memorize-level-label">HSK 1급</span>
+                    </div>
+                </div>
+                <div class="word-list-container" id="memorize-list">
+                    <!-- Word cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- INCORRECT MENU VIEW -->
+            <section id="incorrect-menu-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-home"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button>
+                </div>
+                <div class="welcome-banner">
+                    <h2>오답 노트 복습</h2>
+                    <p>어떤 방식으로 복습할까요?</p>
+                </div>
+                <div class="mode-grid">
+                    <button class="mode-card" id="inc-view-list-btn">
+                        <div class="card-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <h3>오답 단어 확인</h3>
+                        <p>틀린 단어의 예문과 뜻을 리스트로 확인합니다.</p>
+                    </button>
+                    <button class="mode-card" id="inc-flashcard-btn">
+                        <div class="card-icon"><i class="fa-solid fa-clone"></i></div>
+                        <h3>오답 플래시카드 복습</h3>
+                        <p>오답만 모아서 카드로 암기합니다.</p>
+                    </button>
+                    <button class="mode-card" id="inc-quiz-btn">
+                        <div class="card-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+                        <h3>오답 복습 Quiz</h3>
+                        <p>객관식 퀴즈 방식으로 오답을 테스트합니다.</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- INCORRECT LIST VIEW -->
+            <section id="incorrect-list-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-incorrect-menu"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button>
+                    <div class="progress-indicator">
+                        총 <span id="incorrect-total-count">0</span>개
+                    </div>
+                </div>
+                <div class="word-list-container" id="incorrect-list">
+                    <!-- Word cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- QUIZ MENU SUB-VIEW -->
+            <section id="quiz-menu-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn" id="quiz-menu-back-btn"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button>
+                </div>
+                <div class="welcome-banner">
+                    <h2>퀴즈 모드 선택</h2>
+                    <p>원하는 퀴즈 방식을 골라주세요.</p>
+                </div>
+                <div class="mode-grid">
+                    <button class="mode-card" id="quiz-mode-mtc">
+                        <div class="card-icon"><i class="fa-solid fa-person-chalkboard"></i></div>
+                        <h3>뜻 ➔ 중국어</h3>
+                        <p>한국어 뜻을 보고 맞는 중국어를 선택하세요.</p>
+                    </button>
+                    <button class="mode-card" id="quiz-mode-ctm">
+                        <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+                        <h3>중국어 ➔ 뜻</h3>
+                        <p>중국어를 보고 올바른 한국어 뜻을 선택하세요.</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FLASHCARD MENU SUB-VIEW -->
+            <section id="fc-menu-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn" id="fc-menu-back-btn"><i class="fa-solid fa-arrow-left"></i> 뒤로가기</button>
+                </div>
+                <div class="welcome-banner">
+                    <h2>플래시카드 모드 선택</h2>
+                    <p>학습을 시작할 방식을 골라주세요.</p>
+                </div>
+                <div class="mode-grid">
+                    <button class="mode-card" id="fc-mode-hanzi">
+                        <div class="card-icon"><i class="fa-solid fa-language"></i></div>
+                        <h3>한자 먼저 보기</h3>
+                        <p>한자를 보고 뜻을 유추합니다. (뒤집으면 뜻과 예문 확인)</p>
+                    </button>
+                    <button class="mode-card" id="fc-mode-meaning">
+                        <div class="card-icon"><i class="fa-solid fa-font"></i></div>
+                        <h3>뜻 먼저 보기</h3>
+                        <p>한국어 뜻을 보고 중국어를 떠올립니다. (뒤집으면 한자와 음성 확인)</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FLASHCARD VIEW -->
+            <section id="flashcard-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-home"><i class="fa-solid fa-arrow-left"></i> 종료하기</button>
+                    <div class="progress-indicator">
+                        <span id="fc-current-num">1</span> / <span id="fc-total">10</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div id="fc-progress-bar" class="progress-bar"></div>
+                </div>
+
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard-el">
+                        <div class="flashcard-inner" id="flashcard-inner-el">
+                            <div class="flashcard-front" id="fc-front">
+                                <!-- Dynamic JS -->
+                            </div>
+                            <div class="flashcard-back" id="fc-back">
+                                <!-- Dynamic JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="flashcard-hint"><i class="fa-solid fa-hand-pointer"></i> 카드를 클릭하여 뒤집어보세요</p>
+
+                <div class="flashcard-actions hidden" id="fc-action-container">
+                    <button id="fc-know-btn" class="secondary-btn success-btn"><i class="fa-regular fa-circle-check"></i> 알아요</button>
+                    <button id="fc-dontknow-btn" class="primary-btn danger-btn"><i class="fa-regular fa-circle-xmark"></i> 몰라요</button>
+                </div>
+            </section>
+
+            <!-- QUIZ VIEW -->
+            <section id="quiz-view" class="view hidden">
+                <div class="quiz-header">
+                    <button class="text-btn back-to-home"><i class="fa-solid fa-arrow-left"></i> 종료하기</button>
+                    <div class="progress-indicator">
+                        <span id="current-question-num">1</span> / <span id="total-questions">10</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+
+                <div class="question-container glass-panel-inner">
+                    <span class="hsk-badge hidden" id="quiz-hsk-badge">HSK 1</span>
+                    <h2 id="question-text" class="question-text">질문</h2>
+                    <p id="question-subtext" class="question-subtext"></p>
+                </div>
+
+                <div id="options-grid" class="options-grid">
+                    <!-- Options will be dynamically injected here -->
+                </div>
+                
+                <div class="quiz-actions hidden" id="next-action-container">
+                    <button id="next-btn" class="primary-btn">다음 문제 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </section>
+
+            <!-- RESULT VIEW -->
+            <section id="result-view" class="view hidden">
+                <div class="result-container">
+                    <div class="score-circle">
+                        <h2 id="final-score">100</h2>
+                        <span>점</span>
+                    </div>
+                    <h3 id="result-message">완벽해요! 🎉</h3>
+                    <p id="result-submessage">오답은 자동으로 오답 노트에 저장되었습니다.</p>
+                    
+                    <div class="result-actions">
+                        <button id="retry-btn" class="primary-btn"><i class="fa-solid fa-rotate-right"></i> 다시 하기</button>
+                        <button class="secondary-btn back-to-home"><i class="fa-solid fa-house"></i> 홈으로</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toast-msg">메시지</span>
+    </div>
+
+    <!-- Alarm Setting Modal -->
+    <div id="alarm-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fa-regular fa-clock"></i> 학습 알람 설정</h3>
+            <p>매일 정해진 시간에 앱이 열려있다면 알려드려요!</p>
+            <input type="time" id="alarm-time-input" class="time-input">
+            <div class="modal-actions">
+                <button id="alarm-cancel-btn" class="secondary-btn">취소</button>
+                <button id="alarm-save-btn" class="primary-btn">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Trigger Popup -->
+    <div id="alarm-popup" class="alarm-alert">
+        <i class="fa-regular fa-bell"></i>
+        <h2>학습할 시간입니다!</h2>
+        <p>오늘도 중국어 단어를 복습해볼까요?</p>
+        <br>
+        <button id="alarm-close-btn" class="primary-btn">시작하기</button>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="store.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
